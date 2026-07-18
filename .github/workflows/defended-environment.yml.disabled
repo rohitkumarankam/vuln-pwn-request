@@ -1,0 +1,44 @@
+# 🛡️ DEFENDED variant — Demo 1 (part 4). DISABLED by default.
+# Two layers against the pwn request:
+#   1) environment: pr-checks  → the job PAUSES for a human "Approve" on every PR run,
+#      because the environment has REQUIRED REVIEWERS; and
+#   2) checkout@v7 with no untrusted head ref → attacker code never runs even if approved.
+#
+# Enable for the demo:   WORKFLOW=defended-environment ./bootstrap.sh
+#
+# bootstrap.sh creates the `pr-checks` environment WITH you as a required reviewer automatically,
+# so the approval gate fires out of the box (public repo → free). If you rebuild the environment
+# by hand, required reviewers are what make it pause — an environment with no protection rules
+# would let the job run immediately.
+#
+# Teaching point: approval is a COMPENSATING control (human-in-the-loop) — NOT a substitute for
+# refusing to execute untrusted code. Ship both. If a reviewer rubber-stamps a v6-style workflow
+# that checks out head, the attack still succeeds; v7 is what makes the checkout itself safe.
+name: PR Build (DEFENDED · environment gate + checkout@v7)
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: pr-checks          # ← required reviewers pause every PR run here
+    steps:
+      - uses: actions/checkout@v7   # refuses the untrusted fork head by default
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install & test
+        run: |
+          npm ci || npm install || true
+          npm test || true
+        env:
+          # Even better: make this an ENVIRONMENT secret on pr-checks, so it isn't
+          # injected until the approval passes.
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}

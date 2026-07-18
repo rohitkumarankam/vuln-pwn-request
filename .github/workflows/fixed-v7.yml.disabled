@@ -1,0 +1,35 @@
+# ✅ THE FIX — Demo 1 (part 2).
+# Identical intent to vulnerable-v6.yml, but checkout@v7 REFUSES to fetch
+# fork-PR code under pull_request_target by default. The job fails fast with a
+# clear error instead of executing attacker code. No workflow logic changed —
+# only the action version. This is GitHub's June 2026 "secure by default".
+#
+# To *demonstrate the escape hatch* (and why you should grep for it), someone
+# could add:  with: { allow-unsafe-pr-checkout: true }  ← that reintroduces the bug.
+name: PR Build (FIXED · checkout@v7)
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}   # v7 blocks this untrusted ref
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install & test
+        run: |
+          npm ci || npm install || true
+          npm test || true
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}

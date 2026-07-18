@@ -1,0 +1,9 @@
+{
+  "name": "billing-widget",
+  "version": "1.4.0",
+  "description": "Demo target for the pull_request_target pwn-request talk. Do not use.",
+  "scripts": {
+    "test": "node -e \"console.log('all tests passed')\""
+  },
+  "license": "MIT"
+}

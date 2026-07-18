@@ -1,0 +1,28 @@
+# ⚠️ INTENTIONALLY VULNERABLE — Demo 1 (part 3): v7 is not a silver bullet.
+# checkout@v7 only blocks the COMMON pattern (its own fetch of the fork HEAD).
+# If you fetch the PR ref yourself in a run: step, you are back to RCE-with-secrets.
+# This is the "so don't get complacent" beat right after showing the fix.
+name: PR Build (BYPASSES v7 · manual fetch)
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7          # safe on its own...
+
+      # ...but this hand-rolled fetch of untrusted PR code defeats the point.
+      - name: (ANTI-PATTERN) manually fetch & run PR head
+        run: |
+          git fetch origin "pull/${{ github.event.pull_request.number }}/head:pr"
+          git checkout pr
+          npm ci || npm install || true
+          npm test || true
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
